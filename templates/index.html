@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found - Find What You've Lost, Share What You've Found</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+    <script src="{{url_for('static', filename='js/app.js')}}"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h2>SpotIt</h2>
+            </div>
+            <div class="navbar-nav">
+                <button class="btn btn--primary" id="homeBtn">Home</button>
+                <button class="btn btn--outline" id="searchBtn">Search</button>
+                <button class="btn btn--outline" id="postItemBtn">Post Item</button>
+            </div>
+        </div>
+    </nav>
+    <div id="homePage" class="page active">
+        <div id="emergencyModal" class="modal hidden">
+         <div class="modal-overlay" onclick="closeEmergencyModal()"></div>
+            <div class="modal-content">
+             <h3>Emergency Report</h3>
+             <p>Lost something urgently? Fill this quick form.</p>
+             <form id="emergencyForm">
+             <input type="text" id="emergencyTitle" class="form-control" placeholder="Item name (ID card, keys...)" required>
+             <input type="text" id="emergencyLocation" class="form-control" placeholder="Last seen location" required>
+             <input type="email" id="emergencyContact" class="form-control" placeholder="Your email" required>
+             <textarea id="emergencyDesc" class="form-control" rows="2" placeholder="Optional description"></textarea>
+             <button type="submit" class="btn btn--primary">Send Alert</button>
+             <button type="button" class="btn btn--outline" onclick="closeEmergencyModal()">Cancel</button>
+             </form>
+           </div>
+        </div>
+        <button id="emergencyBtn" class="emergency-btn">Report Emergency</button>
+        <div class="container">
+            <div class="hero-section">
+                <h1>Lost, Found & Sell Items</h1>
+                <p class="hero-subtitle">Help your community find lost items, report found items, or sell items to others.</p>
+                
+                <div class="action-cards">
+                    <div class="card action-card">
+                        <div class="card__body">
+                            <h3>Lost Something?</h3>
+                            <p>Report your lost item and get help from the community.</p>
+                            <button class="btn btn--primary btn--full-width" onclick="showPostPage('lost')">Post Lost Item</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card action-card">
+                        <div class="card__body">
+                            <h3>Found Something?</h3>
+                            <p>Help someone by reporting an item you found.</p>
+                            <button class="btn btn--primary btn--full-width" onclick="showPostPage('found')">Post Found Item</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card action-card">
+                        <div class="card__body">
+                            <h3>Sell Something?</h3>
+                            <p>List items you want to sell to the community.</p>
+                            <button class="btn btn--primary btn--full-width" onclick="showPostPage('sell')">Post Item for Sale</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Items -->
+            <div class="recent-items">
+                <h2>Recent Items</h2>
+                <div id="recentItemsList" class="items-grid">
+                    <!-- Recent items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Page -->
+    <div id="searchPage" class="page">
+        <div class="container">
+            <h1>Search Items</h1>
+            
+            <div class="search-filters">
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label class="form-label">Search Keywords</label>
+                        <input type="text" id="searchKeywords" class="form-control" placeholder="Enter keywords...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Item Type</label>
+                        <select id="searchType" class="form-control">
+                            <option value="">All Types</option>
+                            <option value="lost">Lost</option>
+                            <option value="found">Found</option>
+                            <option value="sell">For Sale</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="searchCategory" class="form-control">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="searchLocation" class="form-control" placeholder="Enter location...">
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn btn--primary" id="performSearch">Search</button>
+                    <button class="btn btn--outline" id="clearFilters">Clear Filters</button>
+                </div>
+            </div>
+
+            <div id="searchResults" class="search-results">
+                <div id="searchResultsList" class="items-grid">
+                    <!-- Search results will be populated here -->
+                </div>
+                <div id="noResults" class="no-results hidden">
+                    <p>No items found matching your search criteria.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Item Page -->
+    <div id="postItemPage" class="page">
+        <div class="container">
+            <h1 id="postItemTitle">Post New Item</h1>
+            
+            <form id="postItemForm" class="post-item-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Item Type *</label>
+                        <select id="itemType" class="form-control" required>
+                            <option value="">Select type...</option>
+                            <option value="lost">Lost Item</option>
+                            <option value="found">Found Item</option>
+                            <option value="sell">Item for Sale</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select id="itemCategory" class="form-control" required>
+                            <option value="">Select category...</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Title *</label>
+                    <input type="text" id="itemTitle" class="form-control" required placeholder="Brief description of the item">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea id="itemDescription" class="form-control" rows="4" required placeholder="Detailed description of the item"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Location *</label>
+                        <input type="text" id="itemLocation" class="form-control" required placeholder="Where was it lost/found/available?">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Contact Info *</label>
+                        <input type="email" id="itemContact" class="form-control" required placeholder="Your email address">
+                    </div>
+                </div>
+                
+                <div class="form-group" id="priceGroup" style="display: none;">
+                    <label class="form-label">Price (₹)</label>
+                    <input type="number" id="itemPrice" class="form-control" min="0" step="0.01" placeholder="Enter price">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Post Item</button>
+                    <button type="button" class="btn btn--outline" id="cancelPost">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeSuccessModal()"></div>
+        <div class="modal-content">
+            <h3>Success!</h3>
+            <p id="successMessage">Your item has been posted successfully.</p>
+            <button class="btn btn--primary" id="closeSuccessModal">Close</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeErrorModal()"></div>
+        <div class="modal-content">
+            <h3>Error</h3>
+            <p id="errorMessage">Something went wrong. Please try again.</p>
+            <button class="btn btn--primary" id="closeErrorModal">Close</button>
+        </div>
+    </div>
+</body>
+</html>
